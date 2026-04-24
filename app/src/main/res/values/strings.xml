@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Weight Tracker</string>
+
+    <!-- Navigation -->
+    <string name="nav_add">Eintragen</string>
+    <string name="nav_history">Übersicht</string>
+    <string name="nav_chart">Diagramm</string>
+
+    <!-- AddEditScreen -->
+    <string name="weight_kg_hint">Gewicht (kg)</string>
+    <string name="kcal_hint">Kalorien (kcal)</string>
+    <string name="save">Speichern</string>
+    <string name="update">Aktualisieren</string>
+    <string name="delete">Löschen</string>
+    <string name="date_label">Datum</string>
+    <string name="new_entry">Neuer Eintrag</string>
+    <string name="edit_entry">Eintrag bearbeiten</string>
+    <string name="invalid_input">Bitte mindestens Gewicht oder Kcal eingeben.</string>
+    <string name="pick_date">Datum wählen</string>
+
+    <!-- HistoryScreen -->
+    <string name="no_entries">Noch keine Einträge vorhanden.</string>
+    <string name="calendar_week_short">KW %1$d</string>
+    <string name="weight_format">%1$.2f kg</string>
+    <string name="kcal_format">%1$d kcal</string>
+    <string name="filter">Filtern</string>
+    <string name="all_entries">Alle Einträge</string>
+    <string name="filter_by_range">Nach Zeitraum</string>
+    <string name="filter_by_week">Nach Kalenderwoche</string>
+    <string name="from">Von</string>
+    <string name="to">Bis</string>
+    <string name="apply_filter">Filter anwenden</string>
+    <string name="reset_filter">Filter zurücksetzen</string>
+
+    <!-- ChartScreen -->
+    <string name="chart_title">Verlauf</string>
+    <string name="show_weight">Gewicht</string>
+    <string name="show_kcal">Kalorien</string>
+    <string name="no_data_for_chart">Keine Daten zum Anzeigen.</string>
+    <string name="last_7_days">Letzte 7 Tage</string>
+    <string name="last_30_days">Letzte 30 Tage</string>
+    <string name="last_90_days">Letzte 90 Tage</string>
+    <string name="all_time">Gesamter Zeitraum</string>
+</resources>
