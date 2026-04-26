@@ -300,6 +300,7 @@ fun WeightHistoryScreen(
         } else {
             LazyColumn (modifier = Modifier.fillMaxSize()) {
                 grouped.forEach { (yearWeek, weekEntries) ->
+                    ite
                     val (year, week) = yearWeek
                     val avgWeight = weekEntries
                         .mapNotNull { it.weightKg }
@@ -309,7 +310,7 @@ fun WeightHistoryScreen(
                         .average()
                     item(key = "header_${year}_$week") {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth()
                         ) {
                             Card(
                                 modifier = Modifier
@@ -373,6 +374,95 @@ fun WeightHistoryScreen(
                         HorizontalDivider()
                     }
                 }
+            }
+        }
+    }
+}
+
+
+@Composable
+fun WeekView (
+    yearWeek: Pair<Int, Int>,
+    weekEntries: List<DailyEntry>,
+    onEditEntry: (String) -> Unit
+) {
+    val formatter = remember { DateTimeFormatter.ofPattern("dd.MM.yyyy") }
+    val year = yearWeek.component1()
+    val week = yearWeek.component2()
+    val avgWeight = weekEntries
+        .mapNotNull { it.weightKg }
+        .average()
+    val avgKcal = weekEntries
+        .mapNotNull { it.kcal }
+        .average()
+    var expanded by remember { mutableStateOf(false) }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable {expanded = !expanded}
+    ) {
+        Card(
+            modifier = Modifier
+                .fillMaxWidth(0.4f)
+                .padding(vertical = 4.dp),
+            shape = CardShape.left,
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.primaryContainer
+            )
+        ) {
+            Text(
+                text = "KW $week · $year",
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .padding(horizontal = 8.dp, vertical = 8.dp)
+                    .fillMaxWidth()
+            )
+        }
+        Card(
+            shape = CardShape.right,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.secondaryContainer
+            )
+        ) {
+            val avgWeightText = stringResource(R.string.weight_format, avgWeight)
+            val avgKcalText = stringResource(R.string.kcal_format, avgKcal.toInt())
+            Text(
+                text = "⌀ $avgWeightText · $avgKcalText",
+                textAlign = TextAlign.Center,
+
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .padding(horizontal = 8.dp, vertical = 8.dp)
+                    .fillMaxWidth()
+            )
+        }
+    }
+    if (expanded) {
+        LazyColumn() {
+            items(weekEntries, key = { it.id }) { entry ->
+                ListItem(
+                    headlineContent = {
+                        Row {
+                            entry.weightKg?.let {
+                                Text(stringResource(R.string.weight_format, it))
+                                Spacer(Modifier.width(12.dp))
+                            }
+                            entry.kcal?.let {
+                                Text(stringResource(R.string.kcal_format, it))
+                            }
+                        }
+                    },
+                    supportingContent = { Text(entry.date.format(formatter)) },
+                    modifier = Modifier.clickable { onEditEntry(entry.id) }
+                )
+                HorizontalDivider()
             }
         }
     }
