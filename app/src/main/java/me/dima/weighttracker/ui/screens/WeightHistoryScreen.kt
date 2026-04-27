@@ -9,12 +9,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.DateRange
+import androidx.compose.material.icons.filled.Done
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
@@ -23,6 +24,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -299,79 +302,10 @@ fun WeightHistoryScreen(
             )
         } else {
             LazyColumn (modifier = Modifier.fillMaxSize()) {
-                grouped.forEach { (yearWeek, weekEntries) ->
-                    ite
-                    val (year, week) = yearWeek
-                    val avgWeight = weekEntries
-                        .mapNotNull { it.weightKg }
-                        .average()
-                    val avgKcal = weekEntries
-                        .mapNotNull { it.kcal }
-                        .average()
+                grouped.entries.forEachIndexed { index, entry ->
+                    val (year, week) = entry.key
                     item(key = "header_${year}_$week") {
-                        Row(
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth(0.4f)
-                                    .padding(vertical = 4.dp),
-                                shape = CardShape.left,
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer
-                                )
-                            ) {
-                                Text(
-                                    text = "KW $week · $year",
-                                    textAlign = TextAlign.Center,
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier
-                                        .padding(horizontal = 8.dp, vertical = 8.dp)
-                                        .fillMaxWidth()
-                                )
-                            }
-                            Card(
-                                shape = CardShape.right,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 4.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer
-                                )
-                            ) {
-                                val avgWeightText = stringResource(R.string.weight_format, avgWeight)
-                                val avgKcalText = stringResource(R.string.kcal_format, avgKcal.toInt())
-                                Text(
-                                    text = "⌀ $avgWeightText · $avgKcalText",
-                                    textAlign = TextAlign.Center,
-
-                                    style = MaterialTheme.typography.titleSmall,
-                                    fontWeight = FontWeight.Bold,
-                                    modifier = Modifier
-                                        .padding(horizontal = 8.dp, vertical = 8.dp)
-                                        .fillMaxWidth()
-                                )
-                            }
-                        }
-                    }
-                    items(weekEntries, key = { it.id }) { entry ->
-                        ListItem(
-                            headlineContent = {
-                                Row {
-                                    entry.weightKg?.let {
-                                        Text(stringResource(R.string.weight_format, it))
-                                        Spacer(Modifier.width(12.dp))
-                                    }
-                                    entry.kcal?.let {
-                                        Text(stringResource(R.string.kcal_format, it))
-                                    }
-                                }
-                            },
-                            supportingContent = { Text(entry.date.format(formatter)) },
-                            modifier = Modifier.clickable { onEditEntry(entry.id) }
-                        )
-                        HorizontalDivider()
+                        WeekView(year, week, entry.value, index == 0, onEditEntry = onEditEntry)
                     }
                 }
             }
@@ -379,74 +313,141 @@ fun WeightHistoryScreen(
     }
 }
 
+@Composable
+fun CurrentYearFilterChip(
+    isSelectedInitially: Boolean = true,
+    onSelect: (Boolean) -> Unit,
+) {
+    var selected: Boolean by remember { mutableStateOf(isSelectedInitially) }
+
+    FilterChip(
+        onClick = {
+            selected != selected
+            onSelect(selected)
+        },
+        label = {
+            Text("aktuelles Jahr")
+        },
+        selected = selected,
+        leadingIcon = {
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Filled.Done,
+                    contentDescription = "Selected",
+                    modifier = Modifier.size(FilterChipDefaults.IconSize)
+                )
+            }
+        }
+    )
+}
+
+@Composable
+fun DateRangeFilterChip(
+    isSelectedInitially: Boolean = true,
+    onSelect: (LocalDate, LocalDate) -> Unit,
+) {
+    var selected: Boolean by remember { mutableStateOf(isSelectedInitially) }
+    var fromDate: LocalDate? by remember { mutableStateOf(null) }
+    var toDate: LocalDate? by remember { mutableStateOf(null) }
+
+    FilterChip(
+        onClick = {
+            selected != selected
+        },
+        label = {
+            Text("Zeitspanne")
+        },
+        selected = selected,
+        leadingIcon = {
+            if (selected) {
+                Icon(
+                    imageVector = Icons.Filled.Done,
+                    contentDescription = "Selected",
+                    modifier = Modifier.size(FilterChipDefaults.IconSize)
+                )
+            }
+        }
+    )
+}
+
+@Composable
+fun DateRangeFilterInputDialog(
+    fromDateInitialValue: LocalDate?,
+    toDateInitialValue: LocalDate?,
+    onDismiss: () -> Unit,
+    onConfirm: (LocalDate, LocalDate) -> Unit
+) {
+
+}
+
 
 @Composable
 fun WeekView (
-    yearWeek: Pair<Int, Int>,
+    year: Int,
+    week: Int,
     weekEntries: List<DailyEntry>,
+    isExpandedInitially: Boolean = false,
     onEditEntry: (String) -> Unit
 ) {
     val formatter = remember { DateTimeFormatter.ofPattern("dd.MM.yyyy") }
-    val year = yearWeek.component1()
-    val week = yearWeek.component2()
     val avgWeight = weekEntries
         .mapNotNull { it.weightKg }
         .average()
     val avgKcal = weekEntries
         .mapNotNull { it.kcal }
         .average()
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by remember { mutableStateOf(isExpandedInitially) }
 
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable {expanded = !expanded}
-    ) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth(0.4f)
-                .padding(vertical = 4.dp),
-            shape = CardShape.left,
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.primaryContainer
-            )
-        ) {
-            Text(
-                text = "KW $week · $year",
-                textAlign = TextAlign.Center,
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier
-                    .padding(horizontal = 8.dp, vertical = 8.dp)
-                    .fillMaxWidth()
-            )
-        }
-        Card(
-            shape = CardShape.right,
+    Column {
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 4.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = MaterialTheme.colorScheme.secondaryContainer
-            )
+                .clickable {expanded = !expanded}
         ) {
-            val avgWeightText = stringResource(R.string.weight_format, avgWeight)
-            val avgKcalText = stringResource(R.string.kcal_format, avgKcal.toInt())
-            Text(
-                text = "⌀ $avgWeightText · $avgKcalText",
-                textAlign = TextAlign.Center,
-
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.Bold,
+            Card(
                 modifier = Modifier
-                    .padding(horizontal = 8.dp, vertical = 8.dp)
+                    .fillMaxWidth(0.4f)
+                    .padding(vertical = 4.dp),
+                shape = CardShape.left,
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                )
+            ) {
+                Text(
+                    text = "KW $week · $year",
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp, vertical = 8.dp)
+                        .fillMaxWidth()
+                )
+            }
+            Card(
+                shape = CardShape.right,
+                modifier = Modifier
                     .fillMaxWidth()
-            )
+                    .padding(vertical = 4.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.secondaryContainer
+                )
+            ) {
+                val avgWeightText = stringResource(R.string.weight_format, avgWeight)
+                val avgKcalText = stringResource(R.string.kcal_format, avgKcal.toInt())
+                Text(
+                    text = "⌀ $avgWeightText · $avgKcalText",
+                    textAlign = TextAlign.Center,
+
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .padding(horizontal = 8.dp, vertical = 8.dp)
+                        .fillMaxWidth()
+                )
+            }
         }
-    }
-    if (expanded) {
-        LazyColumn() {
-            items(weekEntries, key = { it.id }) { entry ->
+        if (expanded) {
+            weekEntries.forEachIndexed { index, entry ->
                 ListItem(
                     headlineContent = {
                         Row {
@@ -462,7 +463,9 @@ fun WeekView (
                     supportingContent = { Text(entry.date.format(formatter)) },
                     modifier = Modifier.clickable { onEditEntry(entry.id) }
                 )
-                HorizontalDivider()
+                if (index < weekEntries.size - 1) {
+                    HorizontalDivider()
+                }
             }
         }
     }
@@ -488,5 +491,43 @@ private fun WeightHistoryScreenPreview() {
 private fun WeightHistoryScreenEmptyPreview() {
     WeightTrackerTheme {
         WeightHistoryScreen(entries = emptyList(), onEditEntry = {})
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+private fun WeekViewPreviewExpanded() {
+    val sampleEntries = listOf(
+        DailyEntry(id = "1", date = LocalDate.of(2025, 1, 6), weightKg = 82.5, kcal = 2100),
+        DailyEntry(id = "2", date = LocalDate.of(2025, 1, 7), weightKg = 82.3, kcal = 1950),
+        DailyEntry(id = "3", date = LocalDate.of(2025, 1, 8), weightKg = 82.0, kcal = 2200),
+        DailyEntry(id = "4", date = LocalDate.of(2025, 1, 13), weightKg = 81.5, kcal = 2000),
+        DailyEntry(id = "5", date = LocalDate.of(2025, 1, 14), weightKg = 81.2, kcal = 1800),
+    )
+    WeightTrackerTheme {
+        WeekView(2021, 12, sampleEntries, true) { }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+private fun WeekViewPreviewHidden() {
+    val sampleEntries = listOf(
+        DailyEntry(id = "1", date = LocalDate.of(2025, 1, 6), weightKg = 82.5, kcal = 2100),
+        DailyEntry(id = "2", date = LocalDate.of(2025, 1, 7), weightKg = 82.3, kcal = 1950),
+        DailyEntry(id = "3", date = LocalDate.of(2025, 1, 8), weightKg = 82.0, kcal = 2200),
+        DailyEntry(id = "4", date = LocalDate.of(2025, 1, 13), weightKg = 81.5, kcal = 2000),
+        DailyEntry(id = "5", date = LocalDate.of(2025, 1, 14), weightKg = 81.2, kcal = 1800),
+    )
+    WeightTrackerTheme {
+        WeekView(2021, 12, sampleEntries) { }
+    }
+}
+
+@Preview(showBackground = true, showSystemUi = true)
+@Composable
+private fun CurrentYearFilterChipPreview() {
+    WeightTrackerTheme {
+        CurrentYearFilterChip(false, {})
     }
 }
