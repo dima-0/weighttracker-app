@@ -171,6 +171,7 @@ fun WeightHistoryScreen(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            CurrentYearFilterChip(isSelectedInitially = true) { }
             ExposedDropdownMenuBox(
                 expanded = filterExpanded,
                 onExpandedChange = { filterExpanded = it },
@@ -528,6 +529,6 @@ private fun WeekViewPreviewHidden() {
 @Composable
 private fun CurrentYearFilterChipPreview() {
     WeightTrackerTheme {
-        CurrentYearFilterChip(false, {})
+        CurrentYearFilterChip(true, {})
     }
 }
