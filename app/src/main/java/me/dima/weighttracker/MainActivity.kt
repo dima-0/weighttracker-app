@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -31,6 +30,7 @@ import me.dima.weighttracker.ui.screens.AddEditScreen
 import me.dima.weighttracker.ui.screens.WeightChartScreen
 import me.dima.weighttracker.ui.screens.WeightHistoryScreen
 import me.dima.weighttracker.ui.theme.WeightTrackerTheme
+import me.dima.weighttracker.viewmodel.TrackerViewModel
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

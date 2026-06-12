@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
+import me.dima.weighttracker.data.model.DailyEntry
 
 @Dao
 interface DailyEntryDao {
@@ -13,7 +14,7 @@ interface DailyEntryDao {
     @Query("SELECT * FROM daily_entries ORDER BY date DESC")
     fun getAllEntries(): Flow<List<DailyEntry>>
 
-    @Query("SELECT * FROM daily_entries WHERE id = :id")
+    @Query("SELECT * FROM daily_entries WHERE id = :id ORDER BY date asc")
     suspend fun getById(id: String): DailyEntry?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

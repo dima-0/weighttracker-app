@@ -30,7 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import me.dima.weighttracker.R
-import me.dima.weighttracker.data.DailyEntry
+import me.dima.weighttracker.data.model.DailyEntry
 import me.dima.weighttracker.ui.theme.WeightTrackerTheme
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter

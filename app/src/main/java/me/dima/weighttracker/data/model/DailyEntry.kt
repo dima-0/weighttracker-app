@@ -1,4 +1,4 @@
-package me.dima.weighttracker.data
+package me.dima.weighttracker.data.model
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
